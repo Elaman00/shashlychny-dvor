@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Меню — Шашлычный двор</title>
+<meta name="theme-color" content="#5c0a0c">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #2a0607; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header {
+    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px;
+    padding: 10px 10px; background: #5c0a0c; border-bottom: 2px solid #e9a91c;
+  }
+  header a { color: #f3dfb8; text-decoration: none; font-size: 26px; padding: 0 8px; line-height: 1; }
+  nav { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  nav button {
+    padding: 11px 4px; border-radius: 10px; border: 1.5px solid #e9a91c; cursor: pointer;
+    background: transparent; color: #f3dfb8; font: 600 15px/1 inherit; font-family: inherit;
+  }
+  nav button[aria-pressed="true"] { background: #e9a91c; color: #4a1012; }
+  nav button:focus-visible, header a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  main { max-width: 720px; margin: 0 auto; }
+  main img { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<header>
+  <a href="./" aria-label="Назад">‹</a>
+  <nav aria-label="Язык меню">
+    <button data-lang="ru">Русский</button>
+    <button data-lang="kk">Қазақша</button>
+    <button data-lang="en">English</button>
+  </nav>
+</header>
+<main id="pages"></main>
+<script>
+  // число страниц в каждом PDF; при новом меню обновить картинки в menu/<язык>/ и эти числа
+  const PAGES = { ru: 28, kk: 30, en: 30 };
+  const main = document.getElementById("pages");
+  const buttons = document.querySelectorAll("nav button");
+
+  function show(lang) {
+    if (!PAGES[lang]) lang = "ru";
+    main.replaceChildren();
+    for (let i = 1; i <= PAGES[lang]; i++) {
+      const img = new Image(1080, 1390);
+      img.src = `menu/${lang}/${String(i).padStart(2, "0")}.webp`;
+      img.alt = `Меню, страница ${i}`;
+      if (i > 2) img.loading = "lazy";
+      main.append(img);
+    }
+    buttons.forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+    document.documentElement.lang = lang;
+    history.replaceState(null, "", "#" + lang);
+    try { localStorage.setItem("lang", lang); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+
+  buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.lang)));
+  let saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  const phone = (navigator.language || "").slice(0, 2);
+  show(location.hash.slice(1) || saved || (phone === "kk" || phone === "en" ? phone : "ru"));
+</script>
+</body>
+</html>
