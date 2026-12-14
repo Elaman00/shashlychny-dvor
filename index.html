@@ -25,8 +25,34 @@
   a.btn small { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; }
   .menu { background: #b3151b; color: #fff; }
   .menu small { color: #f3dfb8; }
-  .promo { background: #e9a91c; color: #4a1012; border-color: #b3151b; }
-  .promo small { color: #5c0a0c; }
+  .promo {
+    position: relative; overflow: hidden; color: #fff; border-color: #ffd36b; font-size: 23px;
+    background: linear-gradient(120deg, #b3151b, #e8461c, #f39a1c, #e8461c, #b3151b) 0 0 / 300% 100%;
+    animation: flow 5s linear infinite, pulse 1.8s ease-in-out infinite;
+    text-shadow: 0 1px 2px rgba(60, 0, 0, .45);
+  }
+  .promo small { color: #fff3d6; font-weight: 600; }
+  .promo::after { /* блик, пробегающий по кнопке */
+    content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+    transform: skewX(-20deg); animation: shine 2.6s ease-in-out infinite;
+  }
+  .badge {
+    position: absolute; top: 8px; right: 8px; width: 52px; height: 52px;
+    display: grid; place-items: center; border-radius: 50%; font-size: 15px; font-weight: 800;
+    background: #ffd36b; color: #b3151b; text-shadow: none; border: 2px dashed #b3151b;
+    animation: wobble 2.6s ease-in-out infinite;
+  }
+  .live { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px;
+    border-radius: 99px; background: rgba(60, 0, 0, .35); font-size: 13px; font-weight: 600; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: #5cff7a; animation: blink 1s infinite; }
+  .live.off i { background: #ffd36b; animation: none; }
+  @keyframes flow { to { background-position: 300% 0; } }
+  @keyframes pulse { 50% { transform: scale(1.035); box-shadow: 0 0 0 6px rgba(232, 70, 28, .25), 0 6px 22px rgba(179, 21, 27, .45); } }
+  @keyframes shine { 60%, 100% { left: 130%; } }
+  @keyframes wobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(8deg) scale(1.08); } }
+  @keyframes blink { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .promo, .promo::after, .badge, .live i { animation: none; } }
   .review { background: #fff; color: #b3151b; }
   .review small { color: #7a6a60; }
   .stars { color: #e9a91c; letter-spacing: 3px; }
@@ -40,10 +66,28 @@
   <p class="addr">ул. Досмухамедова, 84</p>
   <nav>
     <a class="btn menu" href="menu.html">Меню<small>Мәзір · Menu</small></a>
-    <a class="btn promo" href="akcii.html">Акции · −20%<small>Акциялар · Promotions</small></a>
+    <a class="btn promo" href="akcii.html">Акции<small>Акциялар · Promotions</small>
+      <span class="live off" id="live"><i></i><span>Каждый день 11:00–18:00</span></span>
+      <span class="badge" aria-hidden="true">−20%</span></a>
     <a class="btn review" href="https://2gis.kz/almaty/firm/70000001093106118/tab/reviews">
       <span class="stars" aria-hidden="true">★★★★★</span><br>Оставить отзыв<small>Пікір қалдыру · Leave a review · 2ГИС</small></a>
   </nav>
   <footer>Спасибо, что помогаете нам стать лучше!</footer>
+<script>
+  // «Сейчас действует» в часы акции по времени Алматы (UTC+5), с любого телефона
+  function promoStatus(now) {
+    const m = ((now.getUTCHours() + 5) % 24) * 60 + now.getUTCMinutes();
+    if (m < 11 * 60 || m >= 18 * 60) return null;
+    const left = 18 * 60 - m;
+    return "Сейчас −20% · ещё " + (left >= 60 ? Math.floor(left / 60) + " ч " : "") + (left % 60) + " мин";
+  }
+  console.assert(promoStatus(new Date(Date.UTC(2026, 0, 1, 7, 30))) === "Сейчас −20% · ещё 5 ч 30 мин"); // 12:30 Алматы
+  console.assert(promoStatus(new Date(Date.UTC(2026, 0, 1, 13, 0))) === null); // 18:00 Алматы — уже нет
+  function tick() {
+    const text = promoStatus(new Date()), el = document.getElementById("live");
+    if (text) { el.classList.remove("off"); el.lastElementChild.textContent = text; }
+  }
+  tick(); setInterval(tick, 30000);
+</script>
 </body>
 </html>
